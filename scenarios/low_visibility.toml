@@ -1,0 +1,4 @@
+[observers]
+batter = [0.42, 6.0, 0.85]
+catcher = [0.81, 3.0, 0.36]
+fielder = [0.20, 9.0, 1.5]

@@ -2,3 +2,5 @@ __pycache__/
 *.jsonl
 *.csv
 game.html
+.ruff_cache/
+!results/*.csv

@@ -1,8 +1,15 @@
 # Baseball | Pitch lab
 
 A reproducible baseball state-space simulator and pitch recognition experiment.
-Python 3.10+ standard library. Tested on Python 3.12. No services, accounts or
-package installation required. Run commands from this directory.
+Python 3.11+ standard library for the default game. Tested on Python 3.12. Statistical experiments use NumPy and SciPy. The manuscript uses Matplotlib. Run commands from this directory.
+
+**Research edition** · [Manuscript](paper/pitch-lab.pdf) · [Experiment guide](RESEARCH.md) · [Configuration](study.toml) · [Julia backend](julia/infer.jl)
+
+The current study compares five models across twelve repeated holdouts.
+The by-type fit gives the lowest mean log loss. The full joint model remains
+the original simulation default to preserve the seed-27 game. Select
+`--config scenarios/conditional.toml` to use the by-type fit. The separate
+evaluation below reproduces the first edition’s single holdout.
 
 ```sh
 python -m unittest -v
@@ -69,7 +76,7 @@ Other CSVs need pitch_type, release_speed (or v0), plate_x, plate_z. The fitter
 counts missing and implausible rows as rejected. Supply at least two types.
 The GNN projection is pinned to the packaged nine-type fit.
 
-For evaluation we fixed the type vocabulary and bins, randomly split individual
+For the first edition we fixed the type vocabulary and bins, randomly split individual
 counts with seed 27, and refit on 3,406 pitches. On 814 held-out pitches the
 mean negative log probability was 6.040 nats for joint cells versus 6.613
 for the product of their marginals. Lower is better. The paired difference

@@ -1,0 +1,150 @@
+{
+  "config": {
+    "study": {
+      "seed": 27,
+      "test_fraction": 0.2,
+      "repeats": 12,
+      "cell_mass": 0.02,
+      "pool_strength": 60,
+      "level": 0.9
+    },
+    "recovery": {
+      "prior": [
+        2.0,
+        4.0
+      ],
+      "sizes": [
+        12,
+        48,
+        192,
+        768
+      ],
+      "replicates": 250,
+      "draws": 99
+    },
+    "filter": {
+      "persistence": 0.65,
+      "grid_size": 101,
+      "accuracy": 0.8,
+      "steps": 160,
+      "states": [
+        16,
+        32,
+        64,
+        128,
+        256,
+        512,
+        1024
+      ],
+      "timings": 9
+    },
+    "game": {
+      "density": "joint",
+      "limit": 2000,
+      "automatic_runner": true
+    },
+    "park": {
+      "wind_out_mph": 0,
+      "temp_f": 72,
+      "altitude_ft": 0,
+      "fence_ft": 390,
+      "error_rate": 0.016
+    },
+    "policy": {
+      "accept": 0.9,
+      "command_sd": 0.42,
+      "fatigue_sd": 0.25,
+      "velocity_sd": 2.0,
+      "history_weight": 25.0,
+      "fastball_tilt": 0.3,
+      "breaking_tilt": 0.28,
+      "starter_limit": 95,
+      "reliever_limit": 30,
+      "steal_attempt": 0.035,
+      "steal_success": 0.75,
+      "swing_intercept": -3.1,
+      "swing_zone": 4.5,
+      "swing_strike": 0.55,
+      "swing_ball": -0.25,
+      "foul": 0.43
+    },
+    "observers": {
+      "pitcher": [
+        0.98,
+        1.6,
+        0.45
+      ],
+      "catcher": [
+        0.93,
+        2.0,
+        0.28
+      ],
+      "batter": [
+        0.6,
+        4.0,
+        0.6
+      ],
+      "umpire": [
+        0.7,
+        3.0,
+        0.22
+      ],
+      "runner": [
+        0.37,
+        6.0,
+        0.9
+      ],
+      "fielder": [
+        0.32,
+        7.0,
+        1.1
+      ]
+    },
+    "contact": {
+      "hbp": 0.025,
+      "hbp_offset": 1,
+      "framing": 0.06,
+      "strike_threshold": 0.5,
+      "base": 0.89,
+      "timing": 0.028,
+      "recognition": 0.16,
+      "lateral": 0.13,
+      "exit_mean": 90,
+      "exit_sd": 12,
+      "angle_mean": 13,
+      "angle_sd": 24,
+      "carry": 4.15,
+      "loft": 0.23,
+      "optimum": 28,
+      "wind": 2,
+      "temperature": 0.35,
+      "elevation": 0.004,
+      "hit": 0.28,
+      "exit_bonus": 0.004,
+      "defense": 0.06,
+      "hit_weights": [
+        75,
+        23,
+        2
+      ],
+      "double_play": 0.47,
+      "sac_distance": 260
+    }
+  },
+  "source": "empirical.json",
+  "sha256": "85b60e6db5b026644b5d1bebbea093d832e0f45752fafdc558743e7c25d1b2bc",
+  "accepted": 4220,
+  "rejected": 0,
+  "python": "3.12.14",
+  "numpy": "2.3.5",
+  "scipy": "1.17.0",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "threads": 1,
+  "rxinfer": {
+    "rows": 1016,
+    "version": "6.2.0",
+    "max_error": 8.673617379884035e-19
+  },
+  "cues_sha256": "95718f0678f9e69079827211e3a8d811000c2e5499856c91622670dd120a978a",
+  "backend_execution": "saved receipt"
+}
