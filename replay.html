@@ -1,0 +1,49 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch lab | Synthetic game</title>
+<style>
+body{background:#f4f2ea;color:#102f37;font:16px system-ui;margin:5vw auto;padding:0 5%;max-width:1000px}
+header,nav,section{display:flex;align-items:center;gap:1rem;flex-wrap:wrap}
+header{justify-content:space-between;border-bottom:2px solid;padding-bottom:1rem}
+h1{font: bold 2.4rem Georgia;margin:0}h2{font-size:1.1rem}button,select{font:inherit;background:white;color:inherit;border:1px solid;padding:.45rem;border-radius:4px}
+nav{margin:1.5rem 0}input{flex:1;accent-color:#17635a}article{flex:1;min-width:260px}section{align-items:start}
+small{letter-spacing:.12em;font-weight:bold} #score{font-weight:700}#result{background:#123a3c;color:white;padding:1rem}
+.row{display:grid;grid-template-columns:5em 1fr 4em 4em;gap:.4rem;font:14px monospace;align-items:center;margin:.52rem 0;text-align:right}
+i{height:7px;display:block;background:#889da1}i+i{background:#ad4823;margin-top:2px}
+strong{color:#a63e16}footer{border-top:1px solid;margin-top:2rem;padding-top:1rem;font-size:.9rem}
+</style>
+<header><div><small>BASEBALL / SYNTHETIC GAME</small><h1>Pitch lab</h1></div><div id="score"></div></header>
+<nav><button id="prev" aria-label="Previous pitch">←</button><label for="pitch" id="num"></label><input type="range" min="1" value="1" id="pitch"><button id="next" aria-label="Next pitch">→</button><select id="agent" aria-label="Agent"></select></nav>
+<div id="result"></div>
+<p id="cue"></p>
+<p>Gray bars show the prior. <strong>Orange bars show the posterior.</strong> Both columns give percentages.</p>
+<section><article id="type"></article><article id="mph"></article></section>
+<section><article id="x"></article><article id="z"></article></section>
+<footer>Location is in feet from the catcher’s view. Speed and location labels are bin centers. The score and count precede each pitch. Between-pitch events are reflected in the next state. All beliefs and outcomes are simulations.</footer>
+<script>
+const rows=/*DATA*/, el=id=>document.getElementById(id), slider=el('pitch'), agent=el('agent');
+slider.max=rows.length;
+function draw(){
+ const r=rows[slider.value-1], g=r.before, old=agent.value;
+ agent.replaceChildren(...Object.keys(r.beliefs).map(k=>new Option(k,k)));
+ agent.value=Object.hasOwn(r.beliefs,old)?old:'batter';
+ const a=r.beliefs[agent.value], [k,v,x,z]=r.pitch;
+ el('num').textContent='Pitch '+slider.value+' / '+rows.length;
+ el('score').textContent='Away '+g.score[0]+'  ·  Home '+g.score[1]+'  |  '+(g.side?'Bottom ':'Top ')+g.inning+'  ·  '+g.balls+'–'+g.strikes+'  ·  '+g.outs+' out';
+ el('result').textContent='Delivered '+k+'  ·  '+v+' mph  ·  x '+x+' ft  ·  z '+z+' ft  →  '+r.event+'  ·  '+r.runs+' runs';
+ el('cue').textContent='Private cue for '+a.id+'  ·  '+a.cue[0]+'  ·  '+a.cue[1].toFixed(1)+' mph  ·  x '+a.cue[2].toFixed(2)+'  ·  z '+a.cue[3].toFixed(2)+'  |  Zone probability '+(100*a.prior.zone).toFixed(1)+'% → '+(100*a.posterior.zone).toFixed(1)+'%';
+ for(const [id,title,labels] of [['type','Pitch type'],['mph','Speed · mph',[77,83,89,94,98]],['x','Horizontal · ft',[-1.3,-.55,0,.55,1.3]],['z','Height · ft',[1,1.83,2.5,3.17,4]]]){
+  const card=el(id);card.replaceChildren();const h=document.createElement('h2');h.textContent=title;card.append(h);
+  for(const key of Object.keys(a.prior[id])){
+   const line=document.createElement('div');line.className='row';line.append(String(labels?labels[key]:key));
+   const bars=document.createElement('div');line.append(bars);
+   for(const phase of ['prior','posterior']){
+    const p=100*a[phase][id][key],bar=document.createElement('i');bar.style.width=p+'%';bars.append(bar);
+    const value=document.createElement(phase==='prior'?'span':'strong');value.textContent=p.toFixed(1);line.append(value)
+   }card.append(line)
+  }
+ }
+}
+slider.oninput=agent.onchange=draw;
+el('prev').onclick=()=>{slider.stepDown();draw()};el('next').onclick=()=>{slider.stepUp();draw()};draw();
+</script></html>
