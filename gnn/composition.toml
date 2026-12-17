@@ -1,0 +1,16 @@
+modules = ["context.gnn.md", "battery.gnn.md", "core.gnn.md", "field.gnn.md", "runners.gnn.md", "action.gnn.md", "rules.gnn.md"]
+
+[lag]
+inning = "next_inning"
+automatic = "next_automatic"
+bullpen = "next_bullpen"
+strikes = "next_strikes"
+final = "next_final"
+history = "next_history"
+score = "next_score"
+side = "next_side"
+bases = "next_bases"
+order = "next_order"
+outs = "next_outs"
+workload = "next_workload"
+balls = "next_balls"

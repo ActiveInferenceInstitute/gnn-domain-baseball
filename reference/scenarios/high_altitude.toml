@@ -1,0 +1,5 @@
+[park]
+altitude_ft = 5280
+wind_out_mph = 10
+temp_f = 80
+fence_ft = 405

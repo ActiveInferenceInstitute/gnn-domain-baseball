@@ -1,0 +1,69 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pitch Lab · Inference trace</title>
+<style>
+:root{font:16px system-ui;color:#113640;background:#faf7ef;--dark:#113640;--teal:#056c65;--rust:#ac3b17}
+body{margin:3rem auto;width:91%;max-width:1060px}h1{font:700 clamp(32px,5vw,56px) Georgia;margin:7px 0 18px}small{letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:var(--teal)}
+header,nav,.metrics,.grid{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:2px solid}nav{margin:20px 0}
+button,select{font:inherit;border:1px solid #a6b9b6;padding:.48rem;background:white;color:inherit;border-radius:5px;max-width:100%}button{cursor:pointer}button:hover{border-color:var(--teal)}
+input{accent-color:var(--teal);flex:1;min-width:90px}#game{background:var(--dark);color:white;padding:16px}
+.metrics{border-block:1px solid #c9d2cc;padding:16px 0;gap:20px}
+.metrics div{flex:1;font-size:14px;min-width:110px}.metrics b{display:block;font:600 20px monospace;margin-top:8px;color:var(--teal)}
+canvas{width:100%;height:185px;cursor:crosshair}article{min-width:260px;flex:1;align-self:start}
+h2{font:600 22px Georgia}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;line-height:1.45}
+footer{border-top:1px solid;padding:16px 0;font-size:14px;margin-top:20px}#parents button{font:13px monospace;margin:0 5px 5px 0}#status{color:var(--rust);font-weight:700}
+</style>
+<header><div><small>Pitch lab &nbsp;/&nbsp; RxInfer.jl</small><h1>Inside a pitch</h1></div><div id="meta">Loading trace…</div></header>
+<nav><button id="prev" aria-label="Previous event">←</button><label id="n" for="step"></label><input id="step" type="range" min="1" value="1"><button id="next" aria-label="Next event">→</button></nav>
+<div id="game"></div>
+<nav><label>Module <select id="mod"></select></label><label>Node <select id="node"></select></label><span id="status"></span></nav>
+<div class="metrics" id="metrics"></div>
+<nav><label>Across the game <select id="metric"></select></label><span id="range"></span></nav>
+<canvas id="chart" aria-label="Recorded metric over events. The slider above selects the event."></canvas>
+<div class="grid"><article><h2>Node and inputs</h2><pre id="desc"></pre><div id="parents"></div><h2>Recorded value</h2><pre id="val"></pre></article>
+<article><h2>Private cue residuals</h2><pre id="cue"></pre><p>For belief nodes, residuals compare each cue with its prediction before the update. Select an input to follow the calculation.</p></article></div>
+<footer>Surprise and variational free energy are local quantities in nats. The values overlap across nodes and should not be added. Inactive sites have no measurement. Long vectors are indexed by byte offset in vectors.f64 in the trace archive. All observations shown are synthetic.</footer>
+<script>
+const el=id=>document.getElementById(id);
+(async()=>{
+const stream=new Blob([Uint8Array.from(atob('__PAYLOAD__'),c=>c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream("gzip"));
+const {meta:m,fields:f,rows:r}=await new Response(stream).json(),all=m.nodes,by=Object.fromEntries(all.map((o,i)=>[o.name,i]));
+const mod=el('mod'),nd=el('node'),metric=el('metric'),slider=el('step'),chart=el('chart');
+const fmt=x=>x==null?'—':Number(x.toPrecision(5)).toString();
+const show=x=>JSON.stringify(x,(_,v)=>typeof v==='number'?Number(v.toPrecision(6)):v,2);
+slider.max=r.length;
+el('meta').textContent=m.steps+' events · '+all.length+' nodes · seed '+m.seed;
+for(let c of new Set(all.map(x=>x.section)))mod.add(new Option(c.split('.')[0],c));
+const labels={surprise:'Surprise',vfe:'Free energy',prediction_error:'Prediction error',entropy:'Entropy',kl:'KL divergence',vfe_gap:'VFE − surprise'};
+for(let [id,text] of Object.entries(labels))metric.add(new Option(text,id));
+function visit(name){
+ mod.value=all[by[name]].section;
+ nd.replaceChildren(...all.filter(x=>x.section===mod.value).map(x=>new Option(x.name,x.name)));nd.value=name;draw()
+}
+function draw(){
+ let i=+slider.value-1,j=by[nd.value],s=all[j],row=r[i][j],v=k=>r[i][by[k]][1],val=k=>row[f.indexOf(k)];
+ el('n').textContent='Event '+(i+1)+' / '+r.length;
+ el('game').textContent=[(v('side')?'Bottom ':'Top ')+v('inning'),v('balls')+'–'+v('strikes')+' count',v('outs')+' out',v('kind')?m.types[v('kind')-1]+' · '+v('speed')+' mph':'Between pitches',m.events[v('event')-1],'Away '+v('next_score')[0]+' · Home '+v('next_score')[1]].join('   |   ');
+ el('status').textContent=row[0];el('metrics').replaceChildren();
+ for(let [k,name] of Object.entries(labels)){
+ let box=document.createElement('div'),b=document.createElement('b');box.append(name,b);b.textContent=fmt(val(k));el('metrics').append(box)
+ }
+ el('desc').textContent=s.name+' = '+s.op+'('+s.parents.join(', ')+')\n'+s.unit+' · '+(s.width||'variable')+' elements';
+ el('parents').replaceChildren();
+ for(let p of s.parents){let b=document.createElement('button');b.textContent=p;b.onclick=()=>visit(p);el('parents').append(b)}
+ el('val').textContent=show({value:row[1],prediction:row[2]});
+ let a=val('innovation');
+ el('cue').textContent=a?['Speed   '+fmt(a.mph)+' mph','Across  '+fmt(a.x)+' ft','Height  '+fmt(a.z)+' ft','',...a.type.map((p,k)=>m.types[k]+'    '+fmt(p))].join('\n'):'Choose an active belief node to inspect a private cue.';
+ const values=r.map(x=>x[j][f.indexOf(metric.value)]),valid=values.filter(x=>x!=null);
+ const lo=Math.min(0,...valid),hi=Math.max(0,...valid),width=chart.width=chart.clientWidth*2,height=chart.height=370,ctx=chart.getContext('2d');
+ const X=k=>10+(width-20)*k/Math.max(1,r.length-1),Y=y=>height-15-(height-30)*(y-lo)/(hi-lo||1);
+ ctx.lineWidth=2;ctx.strokeStyle='#b5c8c6';ctx.beginPath();ctx.moveTo(0,Y(0));ctx.lineTo(width,Y(0));ctx.stroke();
+ ctx.strokeStyle='#056c65';ctx.lineWidth=3;ctx.beginPath();values.forEach((y,k)=>{if(y!=null){if(k&&values[k-1]!=null)ctx.lineTo(X(k),Y(y));else ctx.moveTo(X(k),Y(y));ctx.fillStyle='#056c65';ctx.fillRect(X(k)-2,Y(y)-2,4,4)}});ctx.stroke();
+ ctx.strokeStyle='#ac3b17';ctx.beginPath();ctx.moveTo(X(i),0);ctx.lineTo(X(i),height);ctx.stroke();
+ el('range').textContent=valid.length?'Range '+fmt(Math.min(...valid))+' to '+fmt(Math.max(...valid))+' · '+valid.length+' values':'No active values';
+}
+mod.onchange=()=>visit(all.find(x=>x.section===mod.value).name);nd.onchange=metric.onchange=slider.oninput=draw;
+el('prev').onclick=()=>{slider.stepDown();draw()};el('next').onclick=()=>{slider.stepUp();draw()};
+chart.onclick=e=>{slider.value=1+Math.round((r.length-1)*(e.offsetX-5)/(chart.clientWidth-10));draw()};
+window.onresize=draw;visit('batter_belief');
+})().catch(e=>{el('meta').textContent=e.message})
+</script></html>

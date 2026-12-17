@@ -1,92 +1,124 @@
-# Baseball | Pitch lab
+# Pitch Lab · GNN and RxInfer edition
 
-A reproducible baseball state-space simulator and pitch recognition experiment.
-Python 3.11+ standard library for the default game. Tested on Python 3.12. Statistical experiments use NumPy and SciPy. The manuscript uses Matplotlib. Run commands from this directory.
+The game now runs in Julia. It reads seven composed GNN documents and runs
+an RxInfer graph for **every named site on every event**. Python is optional
+for packaging the offline viewer and checking GNN syntax upstream. The
+[earlier research edition](reference/README.md) is isolated for comparison.
+Its ten-page paper and calibration results describe the earlier implementation.
 
-**Research edition** · [Manuscript](paper/pitch-lab.pdf) · [Experiment guide](RESEARCH.md) · [Configuration](study.toml) · [Julia backend](julia/infer.jl)
+- [Equations, units, indices and rule semantics](gnn/KERNELS.md)
+- [Architecture review, verification results and limits](REVIEW.md)
+- [Observer module](gnn/core.gnn.md) and [composition](gnn/composition.toml)
+- [Site factors](julia/factors.jl) and [trace recorder](julia/trace.jl)
 
-The current study compares five models across twelve repeated holdouts.
-The by-type fit gives the lowest mean log loss. The full joint model remains
-the original simulation default to preserve the seed-27 game. Select
-`--config scenarios/conditional.toml` to use the by-type fit. The separate
-evaluation below reproduces the first edition’s single holdout.
+## Reproduce the simulation
+
+Use Julia 1.11.9 and the committed project manifest. From this directory:
 
 ```sh
-python -m unittest -v
-python game.py --seed 27 > game.jsonl
-python replay.py < game.jsonl > game.html
-python game.py --seed 27 --limit 1 --full > joint.jsonl
-python game.py --classic --park '{"wind_out_mph":10,"fence_ft":370}' > windy.jsonl
+julia --project=julia -e 'using Pkg; Pkg.instantiate()'
+./run.sh runs/game
+julia --project=julia julia/audit.jl runs/game runs/game/draws.jsonl
+./run.sh runs/replay study.toml empirical.json runs/game/draws.jsonl
+cmp runs/game/events.jsonl runs/replay/events.jsonl
+cmp runs/game/vectors.f64 runs/replay/vectors.f64
+python3 tools/view.py runs/game > runs/game/view.html
 ```
 
-Open game.html locally. Choose the same pitch from the batter, pitcher and
-catcher perspectives. For the first pitch of seed 27 the batter observes an
-FT cue near 97 mph and revises the probability of a strike-zone crossing from
-47.9% to 17.7%. The simulated delivery is 89 mph and outside. Changing the
-agent reveals different information about that same delivery.
+Open view.html locally in a current browser with DecompressionStream support.
+The standalone viewer embeds the scalar trace, parents, diagnostics and
+vector offsets. The archive includes the full vectors. The first Julia load
+can take several minutes. The tested environment used Julia flags
+`--compiled-modules=existing -O0` with a warm RxInfer session.
 
-## Data contract
+Use fresh output folders. Arguments are output folder, optional TOML overrides,
+optional four-way count JSON and optional observation JSONL. With observations,
+one line is one event. For example, a line containing
+`{"delivery":487,"batter_cue_mph":94.5}` conditions those sites, samples
+other active stochastic sites, and computes the private posteriors. Use an
+empty object for a fully simulated step. A supplied site must be stochastic,
+active and supported. No future cues enter past states. A short input yields a
+partial trace. See complete_game in the manifest.
 
-Each JSON line contains a zero-based event index, seed, park, before/after
-states, scored event and runs. Steal attempts can occur between pitches.
-The viewer steps through pitches only. The log keeps every event. Check
-the last after.final flag when using a limit (default 2000 events).
-Team 0 is away and 1 is home. Bases are first through third, null if empty.
-Pitcher and batter identifiers are fictional. The lineup uses a designated
-hitter abstraction. Fielders 3–9 follow baseball position numbering.
+```sh
+./run.sh runs/short scenarios/quick.toml
+./run.sh runs/conditional scenarios/conditional.toml
+./run.sh runs/dim scenarios/low_visibility.toml
+julia --project=julia -e 'include("julia/tests.jl"); include("julia/scenario_tests.jl")'
+./check_gnn.sh /path/to/GeneralizedNotationNotation
+```
 
-Call, intent and cell use [type, speed bin, x bin, z bin]. Pitch and cue use
-[type, mph, horizontal feet, height feet]. Coordinates follow Statcast
-catcher view. Zero-based bins increase left to right and low to high.
-Exact cutpoints enter the upper bin. Outer bins are open ended.
+The game reads park, game, contact, policy and observers from study.toml
+along with seed, cell_mass and pool_strength. The remaining study,
+filter and recovery keys belong to the historical experiments. The count
+input holds 4,220 measured pitches, with nine fixed types and 5×5×5 bins.
+For provenance see [the original data notes](reference/README.md).
+All player identities, private judgments and outcomes in the example are
+synthetic. The historical aggregate alone cannot identify perception.
 
-| Axis | Cutpoints | Synthetic representatives |
+## Edit or compose a model
+
+The runtime reads gnn/composition.toml in order. Each imported port must
+match a previously produced name, width and unit. Every equation must have
+one producer and its operands must agree with the connection list. Lag
+bindings close the temporal loop after the event. The ordered argument list
+matters. An equation uses a named kernel from julia/kernels.jl. Edit the
+documents directly for an experiment or point PitchLab.simulate at a
+different directory using its dir keyword. Swapping the forecast input
+of an observer requires changing both the equation and the corresponding
+edge. No Markdown code is evaluated. Kernel semantics are project-specific.
+
+julia/compose.jl is the authoring template for repeated actor blocks.
+Running it explicitly rewrites the seven canonical documents and their
+composition file. It is never called by the simulator. Edit the template
+first if you want to regenerate all actors together. A new operator requires
+a Julia rule, a documented contract and tests. Strict GNN validation checks
+syntax. The Julia compiler checks cross-module bindings. The tests and
+trace audit check execution separately.
+
+## Trace schema
+
+- manifest.json contains versions, seed, configuration, code, data and model
+  hashes, trace hashes, state order, units, operator names, parents, lag map,
+  initial values, event and type codebooks, and run totals.
+- events.jsonl records the event index, side, inning, delivery, resolved play,
+  runs, resulting score and terminal flag.
+- nodes.jsonl contains a row per (t, node), including inactive gates.
+  The five statuses are deterministic, sampled, observed, inferred and inactive.
+  Each row carries module, operator, unit, value, prediction, prediction_error,
+  surprise, log_evidence, vfe, energy, entropy, kl, vfe_gap and innovation.
+- vectors.f64 stores longer arrays as little-endian Float64, deduplicated
+  by content. A JSON object with offset and length gives a zero-based byte
+  position and element count. Short arrays are inline. The probe below
+  recovers the first batter posterior from a run.
+
+```julia
+using JSON
+rows = (JSON.parse(line) for line in eachline("runs/game/nodes.jsonl"))
+r = first(r for r in rows if r["node"] == "batter_belief" && r["status"] == "inferred")
+v = r["value"]
+q = open("runs/game/vectors.f64") do io
+    seek(io, v["offset"])
+    reinterpret(Float64, ltoh.(read!(io, Vector{UInt64}(undef, v["length"]))))
+end
+@assert sum(q) ≈ 1
+```
+
+## What the diagnostics mean
+
+All logs are natural. Every term is local and conditional on upstream values.
+Never add the agent free energies and world likelihoods as a game score.
+
+| Site | Prediction error | Surprise and free energy |
 |---|---|---|
-| Speed | 80, 86, 92, 96 | 77, 83, 89, 94, 98 |
-| x | −0.83, −0.28, 0.28, 0.83 | −1.3, −0.55, 0, 0.55, 1.3 |
-| z | 1.5, 2.17, 2.83, 3.5 | 1, 1.83, 2.5, 3.17, 4 |
+| Latent belief | L2 distance from prior to posterior. Innovation separately records pre-update cue residuals for type, mph, x and z | S = −log Z. F = E_q[−log p(h,o)] − H(q). KL is posterior versus prior. F−S checks inference. |
+| Categorical sample or observation | L2 distance from predicted probabilities to observed one-hot vector | Negative log mass. Local F equals S because the realized variable is fixed. Entropy is predictive. |
+| Binary or continuous sample or observation | Signed observation minus predictive mean | Negative log mass or density. Entropy is predictive. Density scores depend on units and can be negative. |
+| Deterministic or exogenous | Zero by construction | Zero conditional cost under the point-mass convention. This does not measure forecasting skill. |
+| Inactive | Null | Null. Inactivity is distinct from evidence with zero surprise. |
 
-CH changeup, CU curve, FC cutter, FF four-seam, FS splitter, FT two-seam,
-KC knuckle curve, SI sinker and SL slider. FT and SI retain source labels.
-Each agent has prior and posterior marginals, zone mass, joint entropy in
-nats, private cue, free energy and surprise. Use --full for joint arrays in
-lexicographic order over sorted type, speed, x and z (z fastest). To predict
-a swing use only available pre-decision fields. The complete log contains
-private information, ground truth and outcomes.
-
-## Calibration and replication
-
-The packaged aggregates use all 4,220 rows of the public
-[pybaseball test fixture](https://github.com/jldbc/pybaseball/blob/e588989359059ba04a510cc12aefa972f0a715d6/tests/pybaseball/data/statcast_test_data.csv).
-SHA-256 b0256f172908364db6922ef681bac6162bb527d1f20b3f19d40dba2ef3eadb6f.
-The source has computed pitch fields and lacks game, date and player context.
-We treat v0 as speed in mph. Counts drive the model. Means are diagnostics.
-Raw records are excluded. This convenience sample cannot establish league
-or season representativeness.
-
-```sh
-curl -fsSL https://raw.githubusercontent.com/jldbc/pybaseball/e588989359059ba04a510cc12aefa972f0a715d6/tests/pybaseball/data/statcast_test_data.csv -o pitches.csv
-sha256sum pitches.csv
-python pitches.py pitches.csv > refit.json
-python evaluate.py pitches.csv
-python game.py --fit refit.json --seed 27 > refit.jsonl
-```
-
-Other CSVs need pitch_type, release_speed (or v0), plate_x, plate_z. The fitter
-counts missing and implausible rows as rejected. Supply at least two types.
-The GNN projection is pinned to the packaged nine-type fit.
-
-For the first edition we fixed the type vocabulary and bins, randomly split individual
-counts with seed 27, and refit on 3,406 pitches. On 814 held-out pitches the
-mean negative log probability was 6.040 nats for joint cells versus 6.613
-for the product of their marginals. Lower is better. The paired difference
-was 0.573 nats (naive standard error 0.041 assuming independent pitches).
-This evaluates neutral pitch density only. Pitcher overlap and temporal
-dependence cannot be excluded. See evaluation.json and MODEL.md.
-
-## Checks and boundaries
-
-Seed 27 completed nine innings, away 11 to home 2, 321 pitches and two
-between-pitch events. This is a reproducibility example. It provides no
-estimate of expected scoring. The simulator uses simplified rules, assumed
-perception and heuristic tactics. Read MODEL.md before making scientific claims.
+For a private belief, the predicted type cue is the prior type margin passed
+through the observer's confusion channel. The innovation subtracts it from
+the one-hot cue. Speed and coordinate innovations subtract prior expectations.
+For world cue sites, prediction instead conditions on the delivered cell.
+No player sees the true cell through the private innovation calculation.

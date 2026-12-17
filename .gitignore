@@ -4,3 +4,5 @@ __pycache__/
 game.html
 .ruff_cache/
 !results/*.csv
+
+runs/
