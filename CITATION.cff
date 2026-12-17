@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "Private working draft. Cite the exact revision used and describe the synthetic sample."
+title: "GNN Baseball — Private observations and pitch prediction"
+authors:
+  - name: "GNN Baseball contributors"
+type: software
+version: 0.1.0

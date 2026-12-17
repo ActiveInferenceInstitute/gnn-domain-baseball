@@ -1,0 +1,63 @@
+[study]
+seed = 27
+cell_mass = 0.02
+pool_strength = 60
+[game]
+density = "joint"
+limit = 2000
+automatic_runner = true
+[park]
+wind_out_mph = 0
+temp_f = 72
+altitude_ft = 0
+fence_ft = 390
+error_rate = 0.016
+[policy]
+accept = 0.90
+command_sd = 0.42
+fatigue_sd = 0.25
+velocity_sd = 2.0
+history_weight = 25.0
+fastball_tilt = 0.30
+breaking_tilt = 0.28
+starter_limit = 95
+reliever_limit = 30
+steal_attempt = 0.035
+steal_success = 0.75
+swing_intercept = -3.1
+swing_zone = 4.5
+swing_strike = 0.55
+swing_ball = -0.25
+foul = 0.43
+[observers]
+pitcher = [0.98, 1.6, 0.45]
+catcher = [0.93, 2.0, 0.28]
+batter = [0.60, 4.0, 0.60]
+umpire = [0.70, 3.0, 0.22]
+runner = [0.37, 6.0, 0.90]
+fielder = [0.32, 7.0, 1.10]
+[contact]
+hbp = 0.025
+hbp_offset = 1
+framing = 0.06
+strike_threshold = 0.5
+base = 0.89
+timing = 0.028
+recognition = 0.16
+lateral = 0.13
+exit_mean = 90
+exit_sd = 12
+angle_mean = 13
+angle_sd = 24
+carry = 4.15
+loft = 0.23
+optimum = 28
+wind = 2
+temperature = 0.35
+elevation = 0.004
+hit = 0.28
+exit_bonus = 0.004
+defense = 0.06
+hit_weights = [75,23,2]
+double_play = 0.47
+sac_distance = 260

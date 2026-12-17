@@ -1,0 +1,10 @@
+{
+  "model_language": {"repository":"ActiveInferenceInstitute/Generalized_Notation_Notation","commit":"8229f4d1d610fb5fed050059e45bba02ac54ca1c"},
+  "related_formal_work":{"repository":"ActiveInferenceInstitute/fep_formal","commit":"1b128803b78468b0c1ac4dfb9ac1d29bd1dfa259"},
+  "runtime":{"julia":"1.11.9","RxInfer":"6.2.0","lock":"Manifest.toml"},
+  "layout_references":{
+    "ActiveInferenceInstitute/gnn-domain-ants":"214490a97996f19c1d559859d06e0b7db4ea2d37",
+    "ActiveInferenceInstitute/gnn-domain-transit":"eb4d0095d4430925b0fde9055eaa79fb725e8bd0",
+    "ActiveInferenceInstitute/.github":"c517fb71836c42e50e2f2d910cb01e9dab6fcba8"
+  }
+}
