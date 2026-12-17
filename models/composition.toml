@@ -1,4 +1,4 @@
-modules = ["context.gnn.md", "battery.gnn.md", "core.gnn.md", "field.gnn.md", "runners.gnn.md", "action.gnn.md", "rules.gnn.md"]
+modules = ["context.gnn.md", "battery.gnn.md", "core.gnn.md", "field.gnn.md", "runners.gnn.md", "action.gnn.md", "rules.gnn.md", "primary.gnn.md", "second.gnn.md"]
 
 [lag]
 inning = "next_inning"

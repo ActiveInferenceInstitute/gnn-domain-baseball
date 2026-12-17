@@ -1,4 +1,6 @@
-# Implementation review and verification
+# Historical review of the seven-module baseline
+
+This document records commit 2802ba2. See [the current results](../evidence/README.md) for the nine-module edition.
 
 ## What changed
 

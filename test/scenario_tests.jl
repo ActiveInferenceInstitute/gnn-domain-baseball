@@ -1,10 +1,4 @@
 using Test, JSON
-if !isdefined(Main,:PitchLab)
-    include("engine.jl")
-end
-if !isdefined(Main,:Audit)
-    include("audit.jl")
-end
 @testset "Gated events and replay" begin
     mktempdir() do tmp
         path=joinpath(tmp,"forced.jsonl")
@@ -19,7 +13,7 @@ end
             println(io,"{}")
         end
         out=joinpath(tmp,"run")
-        PitchLab.simulate(out;observations=path)
+        GNNBaseball.simulate(out;observations=path)
         ev=JSON.parse.(readlines(joinpath(out,"events.jsonl")))
         @test ev[4]["event"]=="walk"
         @test ev[5]["event"]=="steal"
@@ -32,13 +26,13 @@ end
         @test row(6,"runner1_belief")["status"]=="inactive"
         @test row(5,"next_history")["value"]==row(5,"history")["value"]
         draws=joinpath(tmp,"draws.jsonl")
-        Audit.verify(out;export_to=draws)
+        GNNBaseball.Audit.verify(out;export_to=draws)
         second=joinpath(tmp,"replay")
-        PitchLab.simulate(second;observations=draws)
+        GNNBaseball.simulate(second;observations=draws)
         for file in ("events.jsonl","vectors.f64")
             @test read(joinpath(out,file))==read(joinpath(second,file))
         end
         write(path,"{\"inning\":2}\n")
-        @test_throws ErrorException PitchLab.simulate(joinpath(tmp,"invalid");observations=path)
+        @test_throws ErrorException GNNBaseball.simulate(joinpath(tmp,"invalid");observations=path)
     end
 end

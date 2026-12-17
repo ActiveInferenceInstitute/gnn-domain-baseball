@@ -160,3 +160,15 @@ order 11–12, final 13, resolved event 14 and runs 15. The manifest gives
 the event codebook. No claim is made for full official scoring or optimal
 control. All constants in this dictionary are structural conventions.
 The numerical knobs in study.toml are runtime inputs.
+
+## Paired scoring operators
+
+The primary and second modules run after the game transition. They have no
+outgoing edges into policies or lagged state. For realized cell j and
+probability vector q, LogLoss returns −log q[j] in nats. ZoneBrier returns
+(sum of q over zone cells − I(j in zone))². Both are minimized.
+MaskLabel maps (h, σv, σx) to (1/9, σv, σx). This preserves the cue readings
+and canceling the label likelihood leaves the velocity and location update.
+All eight new sites have the same trace contract as game nodes. Inactive
+deliveries are omitted from paired denominators. Gains use baseline loss
+minus full loss. The two studies share a full posterior and a sample.

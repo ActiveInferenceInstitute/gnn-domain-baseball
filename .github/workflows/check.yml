@@ -1,0 +1,30 @@
+name: Domain checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  baseball:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@f548e57e544e1ff5a4c46bf1e1b8685f8e4a348a
+        with:
+          persist-credentials: false
+      - uses: julia-actions/setup-julia@c63b4df8a9dbc64440a030dccf3f456170e0d313
+        with:
+          version: '1.11.9'
+      - name: Test the pinned project
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test(;allow_reresolve=false)'
+      - name: Check generated sources
+        run: |
+          julia --project=. scripts/compose.jl
+          git diff --exit-code -- models
+      - name: Run and verify a short replay
+        run: |
+          sh run.sh quick runs/quick
+          sh run.sh simulate runs/replay settings/study.toml data/empirical.json runs/quick/draws.jsonl
+          cmp runs/quick/events.jsonl runs/replay/events.jsonl
+          cmp runs/quick/vectors.f64 runs/replay/vectors.f64

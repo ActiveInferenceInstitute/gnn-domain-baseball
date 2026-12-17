@@ -1,22 +1,7 @@
 [study]
 seed = 27
-test_fraction = 0.20
-repeats = 12
 cell_mass = 0.02
 pool_strength = 60
-level = 0.90
-[recovery]
-prior = [2.0, 4.0]
-sizes = [12, 48, 192, 768]
-replicates = 250
-draws = 99
-[filter]
-persistence = 0.65
-grid_size = 101
-accuracy = 0.80
-steps = 160
-states = [16, 32, 64, 128, 256, 512, 1024]
-timings = 9
 [game]
 density = "joint"
 limit = 2000

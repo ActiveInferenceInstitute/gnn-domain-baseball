@@ -1,7 +1,7 @@
 # Authoring helpers only. Runtime reads the compiled GNN, never this file.
 using TOML
-const ROOT=joinpath(@__DIR__,"..","gnn")
-const cfg=TOML.parsefile(joinpath(@__DIR__,"..","study.toml"))
+const ROOT=joinpath(@__DIR__,"..","models")
+const cfg=TOML.parsefile(joinpath(@__DIR__,"..","settings","study.toml"))
 const fields=Dict("inning"=>1,"side"=>1,"outs"=>1,"balls"=>1,"strikes"=>1,
     "bases"=>3,"score"=>2,"order"=>2,"workload"=>2,"bullpen"=>2,"final"=>1,"automatic"=>1)
 const roles=["pitcher","catcher","batter","umpire",["fielder$i" for i=3:9]...,["runner$i" for i=1:3]...]
@@ -133,6 +133,17 @@ for k in ("inning","side","outs","balls","strikes","bases","score","order","fina
 end
 node("next_automatic","Copy","automatic")
 finish("rules","Legal count, lineup, scoring and base transitions. Next variables bind to lag inputs at the next event.")
+# Evaluation sites are downstream of the outcome. No score is a policy input.
+for (name,q) in [("prior","batter_prior"),("full","batter_belief")]
+    node(name*"_logloss","LogLoss","delivery $q";unit="nats")
+    node(name*"_brier","ZoneBrier","delivery $q";unit="squared_error")
+end
+finish("primary","Score the pre-cue forecast and posterior on the same hidden cell. Scores are evaluator-only.")
+node("masked_sensor","MaskLabel","observers_batter";dim=3,unit="prob_mph_ft")
+node("masked_belief","Bayes","batter_prior batter_cue_type batter_cue_mph batter_cue_x batter_cue_z masked_sensor";dim=1125,unit="probability")
+node("masked_logloss","LogLoss","delivery masked_belief";unit="nats")
+node("masked_brier","ZoneBrier","delivery masked_belief";unit="squared_error")
+finish("second","Evaluate the same speed and location cues under a uniform type channel. This posterior cannot affect decisions.")
 open(joinpath(ROOT,"composition.toml"),"w") do io
     TOML.print(io,Dict("modules"=>files,"lag"=>Dict(k=>"next_"*k for k in [keys(fields)...,"history"])))
 end

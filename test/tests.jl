@@ -1,15 +1,11 @@
 using Test, TOML
-if !isdefined(Main,:PitchLab)
-    include("engine.jl")
-end
-const PL=PitchLab
 @testset "Composition and temporal binding" begin
-    src=joinpath(PL.ROOT,"gnn")
+    src=joinpath(PL.ROOT,"models")
     g,lag,init=PL.compile_graph(src)
-    @test length(g)==294
+    @test length(g)==302
     @test length(lag)==13
-    @test count(x->x.op=="Bayes",g)==14
-    @test length(unique(x.section for x in g))==7
+    @test count(x->x.op=="Bayes",g)==15
+    @test length(unique(x.section for x in g))==9
     @test init["inning"]==1
     mktempdir() do dir
         cp(src,joinpath(dir,"model"))
@@ -43,7 +39,7 @@ end
     @test isnan(ev("Identity12",1,100,1,1,[0.,0.,0.]))
     @test ev("Identity12",1,100,1,1,[5.,0.,0.])==5
     @test ev("Resolve",1,1,fill(NaN,11)...)==PL.code(:steal)
-    counts=PL.readcounts(joinpath(PL.ROOT,"empirical.json"))
+    counts=PL.readcounts(joinpath(PL.ROOT,"data","empirical.json"))
     for i=1:5
         p=ev("Fit",counts,.02,60,i)
         @test sum(p)≈4242.5

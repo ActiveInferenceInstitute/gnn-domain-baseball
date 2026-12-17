@@ -1,13 +1,16 @@
-module PitchLab
+module GNNBaseball
 using Random, SHA, JSON, TOML
 include("graph.jl")
 include("rules.jl")
 include("kernels.jl")
 include("factors.jl")
 include("trace.jl")
+include("audit.jl")
+include("studies.jl")
+export simulate, evaluate_studies
 const ROOT=normpath(joinpath(@__DIR__,".."))
 function settings(path)
-    cfg=TOML.parsefile(joinpath(ROOT,"study.toml"))
+    cfg=TOML.parsefile(joinpath(ROOT,"settings","study.toml"))
     if !isempty(path)
         for (section,entries) in TOML.parsefile(path), (key,value) in entries
             haskey(cfg[section],key) || error("unknown parameter $section.$key")
@@ -73,8 +76,8 @@ function step!(graph,lag,inputs,rng,log,t,observed)
     current
 end
 
-function simulate(out;config="",data=joinpath(ROOT,"empirical.json"),observations="",
-                  dir=joinpath(ROOT,"gnn"),limit=nothing)
+function simulate(out;config="",data=joinpath(ROOT,"data","empirical.json"),observations="",
+                  dir=joinpath(ROOT,"models"),limit=nothing)
     cfg=settings(config)
     seed=cfg["study"]["seed"]
     rng=Xoshiro(seed)
@@ -98,7 +101,7 @@ function simulate(out;config="",data=joinpath(ROOT,"empirical.json"),observation
     mkpath(out)
     sources=sort([joinpath(dir,x) for x in readdir(dir) if endswith(x,".gnn.md") || x=="composition.toml"])
     append!(sources,sort(filter(x->endswith(x,".jl"),readdir(@__DIR__,join=true))))
-    push!(sources,joinpath(@__DIR__,"Manifest.toml"),data)
+    push!(sources,joinpath(ROOT,"Manifest.toml"),joinpath(ROOT,"Project.toml"),joinpath(ROOT,"settings","study.toml"),data)
     hashes=Dict(basename(x)=>bytes2hex(sha256(read(x))) for x in sources)
     digest=bytes2hex(sha256(join(sort(collect(values(hashes))))))
     meta=Dict{String,Any}("model_sha256"=>digest,"files"=>hashes,"configuration"=>cfg,

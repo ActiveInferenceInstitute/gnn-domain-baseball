@@ -1,0 +1,8 @@
+gnn-domain-baseball is an independent working draft intended for the
+ActiveInferenceInstitute GitHub organization. No Institute endorsement,
+registration, public license, release or DOI is asserted.
+
+The empirical aggregate was derived from a pybaseball test fixture.
+See data/README.md. The reference directory preserves the earlier
+software and manuscript. Dependency names and source revisions appear
+in Manifest.toml and methods.lock.json.

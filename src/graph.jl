@@ -12,7 +12,10 @@ function compile_graph(dir)
     graph=Site[]
     known=Dict{String,Tuple{Int,String}}()
     initial=Dict{String,Any}("history"=>[0.])
-    for file in spec["modules"]
+    modules=spec["modules"]
+    allunique(modules) || error("repeated module")
+    for file in modules
+        occursin(r"^[a-z][a-z_]*\.gnn\.md$",file) || error("invalid module filename")
         section=""
         declared=Dict{String,Tuple{Int,String}}()
         links=Set{String}()
@@ -35,6 +38,7 @@ function compile_graph(dir)
                     push!(ports,k)
                 end
             elseif section=="Connections"
+                line in links && error("duplicate edge $line")
                 push!(links,line)
             elseif section=="InitialParameterization"
                 k,v=split(line,"=")
@@ -63,6 +67,28 @@ function compile_graph(dir)
     for (k,v) in lag
         known[k]==known[v] || error("lag mismatch $k")
     end
+    for s in graph
+        if s.op=="Lag" && s.name!="automatic"
+            x=initial[s.name]
+            (s.width==0 || length(x)==s.width) && all(isfinite,x) || error("invalid initial value for $(s.name)")
+        end
+    end
+    # Prevent a future edit from exposing the realized delivery to a private
+    # posterior or sending evaluator outputs back into action selection.
+    protected=Set(["primary.gnn.md","second.gnn.md"])
+    private=Dict(s.name=>s.section for s in graph)
+    for s in graph
+        if s.op=="Bayes"
+            role=s.name=="masked_belief" ? "batter" : split(s.name,"_")[1]
+            channel=s.name=="masked_belief" ? "masked_sensor" : "observers_"*rstrip(isnumeric,role)
+            expected=[role*"_"*k for k in ("prior","cue_type","cue_mph","cue_x","cue_z")]
+            s.parents==[expected;channel] || error("invalid observer boundary for $(s.name)")
+        end
+        if !(s.section in protected)
+            any(p->private[p] in protected,s.parents) && error("evaluator feedback")
+        end
+    end
+    any(k->private[k] in protected, values(lag)) && error("lagged evaluator feedback")
     graph,lag,initial
 end
 

@@ -51,6 +51,9 @@ function identitycode(i,t,arm,hitter,defense,bases)
 end
 
 const OPS=Dict{String,Function}(
+    "MaskLabel"=>s->point([1/9,s[2],s[3]]),
+    "LogLoss"=>(i,q)->point(-log(q[Int(i)])),
+    "ZoneBrier"=>(i,q)->point((sum(q[INSIDE])-INSIDE[Int(i)])^2),
     "Fit"=>(args...)->point(population(args...)),
     "Input"=>point,"Parameter"=>point,"Lag"=>point,"Copy"=>point,
     "Opposite"=>s->point(1-s),"Hitter"=>(s,o)->point(player(s,o[Int(s)+1])),
