@@ -17,3 +17,13 @@ Raw trace files remain outside Git. The bundle preserves commits and local
 branches. The source archive contains the default branch working tree.
 The earlier manuscript and code under reference/ retain their original
 assumptions and report different experiments.
+
+## Calibration and timing
+
+Run `julia --project=. scripts/calibrate.jl runs/seed27 runs/calibration.json`
+for closed-loop coverage against the synthetic truth. For the short scaling
+experiment use `julia --project=. -O0 scripts/benchmark.jl runs/timing.json`.
+The paper reads the archived evidence/benchmark.json. To illustrate a fresh
+measurement, replace that file with the new timing file before rendering.
+The illustrated report is specific to the archived seed, model and game.
+It needs Python 3, NumPy and Matplotlib. Timing varies with host load.

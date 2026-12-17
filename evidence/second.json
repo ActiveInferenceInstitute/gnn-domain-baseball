@@ -1,0 +1,31 @@
+{
+  "model_sha256": "c41861a99000fb5001e0dc16c8b9939becce56cd9cde80962a0ec123a971b421",
+  "seed": 27,
+  "complete_game": true,
+  "events": 240,
+  "score": [
+    3.0,
+    4.0
+  ],
+  "node_records": 72480,
+  "trace_sha256": "3c2a6b104511370f0f187c9473a76a15ea1aa7f79d38fd0cc93aaee81a15a06b",
+  "baseline": "masked",
+  "brier": {
+    "baseline": 0.16357738045994938,
+    "full": 0.16754142158717433,
+    "mean_gain": -0.003964041127225001,
+    "median_gain": 2.6154971560330675e-05,
+    "improved": 123,
+    "tied": 0
+  },
+  "logloss": {
+    "baseline": 4.38531094701812,
+    "full": 3.8528264029484607,
+    "mean_gain": 0.5324845440696578,
+    "median_gain": 0.737331366334596,
+    "improved": 149,
+    "tied": 0
+  },
+  "pitches": 240,
+  "treatment": "full"
+}
