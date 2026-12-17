@@ -1,0 +1,13 @@
+{
+  "repository": "gnn-domain-baseball",
+  "owner": "ActiveInferenceInstitute",
+  "visibility": "private",
+  "baseline": "2802ba2671bc7e3c998a212077b58a4c4dd73cae",
+  "branch": "main",
+  "studies": ["primary", "second"],
+  "capabilities": ["directed-filtering", "observation-replay", "paired-scoring"],
+  "profile": "BaseballFilter",
+  "composition": "models/composition.toml",
+  "backend": "RxInfer.jl",
+  "registration": null
+}

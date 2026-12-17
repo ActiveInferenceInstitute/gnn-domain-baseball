@@ -1,0 +1,22 @@
+name = "GNNBaseball"
+uuid = "3f0e302d-6093-48aa-81b4-b410e0f9bbad"
+version = "0.1.0"
+
+[deps]
+Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
+TOML = "fa267f1f-6049-4f14-aa54-33bafae1ed76"
+Statistics = "10745b16-79ce-11e8-11f9-7d13ad32a3b2"
+JSON = "682c06a0-de6a-54ab-a142-c8b1cf79cde6"
+RxInfer = "86711068-29c9-4ff7-b620-ae75d7495b3d"
+
+[compat]
+JSON = "1"
+RxInfer = "6.2"
+julia = "1.11"
+
+[extras]
+Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
+
+[targets]
+test = ["Test"]
