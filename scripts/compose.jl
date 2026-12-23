@@ -145,5 +145,10 @@ node("masked_logloss","LogLoss","delivery masked_belief";unit="nats")
 node("masked_brier","ZoneBrier","delivery masked_belief";unit="squared_error")
 finish("second","Evaluate the same speed and location cues under a uniform type channel. This posterior cannot affect decisions.")
 open(joinpath(ROOT,"composition.toml"),"w") do io
-    TOML.print(io,Dict("modules"=>files,"lag"=>Dict(k=>"next_"*k for k in [keys(fields)...,"history"])))
+    println(io,"modules = ",repr(files))
+    println(io)
+    println(io,"[lag]")
+    for k in sort([collect(keys(fields))...,"history"])
+        println(io,k," = ",repr("next_"*k))
+    end
 end
