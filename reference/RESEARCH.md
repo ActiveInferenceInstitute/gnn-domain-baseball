@@ -8,7 +8,7 @@ and SciPy. The replay needs a browser only.
 
 ## End to end
 
-Run at the repository root. Write exploratory studies to a fresh --out path.
+Run from this `reference/` directory. Write exploratory studies to a fresh --out path.
 The study writes tables to results by default. The paper consumes that folder.
 
 ```sh
