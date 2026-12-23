@@ -3,6 +3,17 @@ const PL=GNNBaseball
 include("tests.jl")
 include("scenario_tests.jl")
 
+@testset "Composition lag order is deterministic" begin
+    lines=readlines(joinpath(PL.ROOT,"models","composition.toml"))
+    start=findfirst(==("[lag]"),lines)
+    keys=String[]
+    for line in lines[start+1:end]
+        isempty(strip(line)) && continue
+        push!(keys,strip(split(line," = ")[1]))
+    end
+    @test keys==sort(keys)
+end
+
 @testset "Scoring without information leakage" begin
     q=fill(1/1125,1125)
     predict(op,args...)=PL.mean(PL.site(PL.pack(op,args)))
