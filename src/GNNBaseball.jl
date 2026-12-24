@@ -9,6 +9,36 @@ include("audit.jl")
 include("studies.jl")
 export simulate, evaluate_studies
 const ROOT=normpath(joinpath(@__DIR__,".."))
+
+"""Assertions this repository's suite ships. A drop below it is a gate failure."""
+const MINIMUM_ASSERTIONS=68
+
+"""Total assertions a testset tree recorded, summing nested testsets.
+
+A `DefaultTestSet` counts only its own `@test` results, so reading `n_passed`
+on the outer set reports zero for a suite whose tests all sit in nested sets.
+"""
+function assertion_total(ts)
+    total=getproperty(ts,:n_passed)::Int
+    for item in getproperty(ts,:results)
+        hasfield(typeof(item),:n_passed) && (total+=assertion_total(item))
+    end
+    total
+end
+
+"""Fail when a suite collected fewer assertions than the gate requires.
+
+Julia reports a withheld or emptied suite exactly like a clean one: no failure,
+exit 0. The gate therefore states how much work it expects and refuses to pass
+on less.
+"""
+function require_assertions(passed::Integer, minimum::Integer=MINIMUM_ASSERTIONS)
+    passed>=minimum || error("gate: suite ran $passed assertions, expected at least $minimum")
+    return passed
+end
+
+"""Fail unless a finished testset tree proves the expected amount of work."""
+require_suite(ts)=require_assertions(assertion_total(ts))
 function settings(path)
     cfg=TOML.parsefile(joinpath(ROOT,"settings","study.toml"))
     if !isempty(path)
