@@ -1,6 +1,6 @@
 # GNN Baseball
 
-How much does a batter learn from a pitch in flight? This private domain project for
+How much does a batter learn from a pitch in flight? This domain project for
 [Generalized Notation Notation](https://github.com/ActiveInferenceInstitute/Generalized_Notation_Notation)
 follows a game from catcher call through delivery, observation, decision and scoring.
 Pitcher, catcher, batter, umpire, fielders and occupied bases each receive their own
