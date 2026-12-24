@@ -1,7 +1,7 @@
 {
   "repository": "gnn-domain-baseball",
   "owner": "ActiveInferenceInstitute",
-  "visibility": "private",
+  "visibility": "public",
   "baseline": "2802ba2671bc7e3c998a212077b58a4c4dd73cae",
   "branch": "main",
   "studies": ["primary", "second"],

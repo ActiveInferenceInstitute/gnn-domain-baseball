@@ -1,7 +1,8 @@
 # Reproduction and release
 
-The target is the private repository ActiveInferenceInstitute/gnn-domain-baseball.
-This draft has no public registration, official domain number, DOI or release tag.
+The public repository is
+[ActiveInferenceInstitute/gnn-domain-baseball](https://github.com/ActiveInferenceInstitute/gnn-domain-baseball).
+This working version has no public registration, official domain number, DOI or release tag.
 The domain layout follows the Institute's ants and transit examples.
 The Julia backend and local study interface are specific to baseball.
 See [methods.lock.json](../methods.lock.json) for the exact sources.
