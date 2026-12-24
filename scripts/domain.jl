@@ -1,11 +1,16 @@
-using GNNBaseball, JSON
+using GNNBaseball, JSON, Test
 const B=GNNBaseball
 const root=B.ROOT
 function main(args)
     command=first(args)
     params=args[2:end]
     if command=="check"
-        include(joinpath(root,"test","runtests.jl"))
+        # The floor lives here as well as in runtests.jl so that an emptied or
+        # truncated test file cannot turn this gate green.
+        suite=@testset "domain check" begin
+            include(joinpath(root,"test","runtests.jl"))
+        end
+        B.require_suite(suite)
     elseif command=="validate"
         nodes,lag,_=B.compile_graph(joinpath(root,"models"))
         println(length(nodes)," nodes, ",length(lag)," lags")
