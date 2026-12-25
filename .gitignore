@@ -6,3 +6,4 @@ game.html
 !results/*.csv
 
 runs/
+format/Manifest.toml

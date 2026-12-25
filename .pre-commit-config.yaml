@@ -4,5 +4,5 @@ repos:
       - id: julia-format
         name: JuliaFormatter
         language: system
-        entry: julia --startup-file=no -e 'using JuliaFormatter; format(ARGS)' --
+        entry: julia --startup-file=no --project=format -e 'using Pkg; Pkg.instantiate(); using JuliaFormatter; format(ARGS)' --
         files: '^(src|scripts|test)/.*\.jl$'

@@ -8,9 +8,9 @@ Use Julia 1.11.9 and the committed project manifest. From this directory:
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
-./run.sh runs/game
+./run.sh simulate runs/game
 ./run.sh audit runs/game
-./run.sh runs/replay settings/study.toml data/empirical.json runs/game/draws.jsonl
+./run.sh simulate runs/replay settings/study.toml data/empirical.json runs/game/draws.jsonl
 cmp runs/game/events.jsonl runs/replay/events.jsonl
 cmp runs/game/vectors.f64 runs/replay/vectors.f64
 python3 tools/view.py runs/game > runs/game/view.html
@@ -22,7 +22,7 @@ vector offsets. The archive includes the full vectors. The first Julia load
 can take several minutes. The tested environment used Julia flags
 `--compiled-modules=existing -O0` with a warm RxInfer session.
 
-Use fresh output folders. Arguments are output folder, optional TOML overrides,
+Use fresh output folders. `simulate` arguments are output folder, optional TOML overrides,
 optional four-way count JSON and optional observation JSONL. With observations,
 one line is one event. For example, a line containing
 `{"delivery":487,"batter_cue_mph":94.5}` conditions those sites, samples
@@ -32,9 +32,9 @@ active and supported. No future cues enter past states. A short input yields a
 partial trace. See complete_game in the manifest.
 
 ```sh
-./run.sh runs/short settings/quick.toml
-./run.sh runs/conditional settings/conditional.toml
-./run.sh runs/dim settings/low_visibility.toml
+./run.sh simulate runs/short settings/quick.toml
+./run.sh simulate runs/conditional settings/conditional.toml
+./run.sh simulate runs/dim settings/low_visibility.toml
 sh run.sh check
 ./check_gnn.sh /path/to/Generalized_Notation_Notation
 ```
@@ -45,6 +45,15 @@ input holds 4,220 measured pitches, with nine fixed types and 5×5×5 bins.
 For provenance see [the original data notes](../data/README.md).
 All player identities, private judgments and outcomes in the example are
 synthetic. The historical aggregate alone cannot identify perception.
+
+## Format Julia files
+
+The local `julia-format` pre-commit hook runs JuliaFormatter from the isolated project environment in `format/`, so no global JuliaFormatter install is needed. The hook instantiates that environment on first use; to prepare it ahead of time, run:
+
+```sh
+julia --project=format -e 'using Pkg; Pkg.instantiate()'
+pre-commit run --files src/GNNBaseball.jl
+```
 
 ## Edit or compose a model
 
