@@ -10,6 +10,17 @@ import numpy as np
 from matplotlib.backends.backend_pdf import PdfPages
 from matplotlib.patches import Circle, Rectangle
 
+def model_digest(root):
+    """Recompute the source digest that GNNBaseball.simulate records."""
+    models = root / "models"
+    sources = [p for p in models.iterdir()
+               if p.name.endswith(".gnn.md") or p.name == "composition.toml"]
+    sources += [p for p in (root / "src").iterdir() if p.name.endswith(".jl")]
+    sources += [root / "Manifest.toml", root / "Project.toml",
+                root / "settings" / "study.toml", root / "data" / "empirical.json"]
+    hashes = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in sources}
+    return hashlib.sha256("".join(sorted(hashes.values())).encode()).hexdigest()
+
 run = Path(sys.argv[1])
 root = Path(__file__).resolve().parents[1]
 out = root / "evidence"
@@ -25,9 +36,35 @@ for name, expected in meta["artifacts"].items():
     if hashlib.sha256((run / name).read_bytes()).hexdigest() != expected:
         raise ValueError(name)
 if (study["trace_sha256"] != meta["artifacts"]["nodes.jsonl"] or
-        study["model_sha256"] != bench["results"]["8"]["model_sha256"] or
+        study["model_sha256"] != meta["model_sha256"] or
         meta["seed"] != 27 or not meta["complete_game"] or meta["observations"]):
-    raise ValueError("Expected the original seed-27 game and matching benchmark")
+    raise ValueError("Expected the original seed-27 game and matching study")
+if sorted(bench["results"], key=int) != ["8", "16", "32"]:
+    raise ValueError("benchmark must measure the 8, 16 and 32 event prefixes")
+bench_digests = {row["model_sha256"] for row in bench["results"].values()}
+if len(bench_digests) != 1:
+    raise ValueError("benchmark horizons disagree on model_sha256")
+bench_digest = next(iter(bench_digests))
+run_digest = meta["model_sha256"]
+if bench_digest != run_digest:
+    raise ValueError(
+        f"evidence/benchmark.json was measured for model {bench_digest}, but this run "
+        f"uses {run_digest}. Regenerate the timing from the same sources before "
+        "rendering: julia --project=. -O0 scripts/benchmark.jl runs/timing.json "
+        "&& cp runs/timing.json evidence/benchmark.json")
+current_digest = model_digest(root)
+if run_digest != current_digest:
+    pins = {"benchmark.json": bench_digest}
+    for name in ("primary.json", "second.json"):
+        path = out / name
+        pins[name] = (json.loads(path.read_text()).get("model_sha256")
+                      if path.exists() else None)
+    if set(pins.values()) != {run_digest}:
+        details = ", ".join(f"{k}={v}" for k, v in sorted(pins.items()))
+        raise ValueError(
+            f"Run model {run_digest} does not match current repository digest "
+            f"{current_digest} and is not the consistent archived evidence provenance "
+            f"({details}). Re-run `sh run.sh full runs/seed27` against the current sources.")
 
 events = [json.loads(line) for line in (run / "events.jsonl").open()]
 rows = [{} for _ in events]

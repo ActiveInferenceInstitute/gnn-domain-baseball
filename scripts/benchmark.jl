@@ -14,6 +14,7 @@ function benchmark(dest, sizes=[8,16,32], repeats=3)
             m["steps"]==n || error("game ended before benchmark horizon")
             row=get!(results,n,Dict("seconds"=>Float64[],"bytes"=>Int[],
                 "records"=>m["records"],"model_sha256"=>m["model_sha256"]))
+            row["model_sha256"]==m["model_sha256"] || error("model changed during benchmark")
             push!(row["seconds"],timing.time)
             push!(row["bytes"],timing.bytes)
         end
@@ -22,6 +23,8 @@ function benchmark(dest, sizes=[8,16,32], repeats=3)
             row["linear_estimate_s"]=median(results[first(sizes)]["seconds"])*n/first(sizes)
             row["median_s"]=median(row["seconds"])
         end
+        length(unique(row["model_sha256"] for row in values(results)))==1 ||
+            error("model changed during benchmark")
         JSON.json(dest,(;cpu=Sys.CPU_NAME,julia=string(VERSION),threads=Threads.nthreads(),
                          optimization=Base.JLOptions().opt_level,results);pretty=true)
     end
