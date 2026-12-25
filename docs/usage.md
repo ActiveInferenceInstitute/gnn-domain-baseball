@@ -39,6 +39,13 @@ sh run.sh check
 ./check_gnn.sh /path/to/Generalized_Notation_Notation
 ```
 
+`check_gnn.sh` requires a local checkout of
+`ActiveInferenceInstitute/Generalized_Notation_Notation` at the exact commit
+and origin repository recorded in `methods.lock.json`. The checkout must have
+a clean worktree (no modified or untracked files), and its `origin` remote must
+resolve to the recorded repository; otherwise the script reports the mismatch
+and exits nonzero.
+
 The game reads park, game, contact, policy and observers from study.toml
 along with seed, cell_mass and pool_strength.  The count
 input holds 4,220 measured pitches, with nine fixed types and 5×5×5 bins.
@@ -48,7 +55,7 @@ synthetic. The historical aggregate alone cannot identify perception.
 
 ## Format Julia files
 
-The local `julia-format` pre-commit hook runs JuliaFormatter from the isolated project environment in `format/`, so no global JuliaFormatter install is needed. The hook instantiates that environment on first use; to prepare it ahead of time, run:
+The local `julia-format` pre-commit hook runs JuliaFormatter from the isolated project environment in `format/`, with JuliaFormatter pinned exactly to `2.15.0` in `format/Project.toml`, so no global JuliaFormatter install is needed. The hook instantiates that environment on first use; to prepare it ahead of time, run:
 
 ```sh
 julia --project=format -e 'using Pkg; Pkg.instantiate()'

@@ -16,8 +16,10 @@ jobs:
       - uses: julia-actions/setup-julia@da908477b5db94c10ffce8cfea9f2b3b9d5db687 # v3.0.3
         with:
           version: '1.11.9'
+      - name: Instantiate the pinned project
+        run: julia --project=. -e 'using Pkg; Pkg.instantiate()'
       - name: Test the pinned project
-        run: julia --project=. -e 'using Pkg; Pkg.instantiate(); Pkg.test(;allow_reresolve=false)'
+        run: sh run.sh check
       - name: Check generated sources
         run: |
           julia --project=. scripts/compose.jl
