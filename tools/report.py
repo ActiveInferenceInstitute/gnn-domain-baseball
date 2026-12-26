@@ -50,7 +50,8 @@ if bench_digest != run_digest:
     raise ValueError(
         f"evidence/benchmark.json was measured for model {bench_digest}, but this run "
         f"uses {run_digest}. Regenerate the timing from the same sources before "
-        "rendering: julia --project=. -O0 scripts/benchmark.jl runs/timing.json "
+        "rendering: julia --startup-file=no --project=. -O0 scripts/benchmark.jl "
+        "runs/timing.json "
         "&& cp runs/timing.json evidence/benchmark.json")
 current_digest = model_digest(root)
 if run_digest != current_digest:

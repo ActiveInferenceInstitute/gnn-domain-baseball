@@ -13,7 +13,7 @@ See [methods.lock.json](../methods.lock.json) for the exact sources.
 4. Compare events.jsonl and vectors.f64 byte for byte. Status labels differ between sampled and observed sites.
 5. Regenerate timing from the same sources when the archived `evidence/benchmark.json`
    carries a different `model_sha256`:
-   `julia --project=. -O0 scripts/benchmark.jl runs/timing.json`
+   `julia --startup-file=no --project=. -O0 scripts/benchmark.jl runs/timing.json`
    and replace `evidence/benchmark.json` with the new timing file. The report
    script refuses to mix a run and benchmark measured for different model digests.
 6. Run `python3 tools/report.py runs/seed27` with Matplotlib to regenerate the paper and compact evidence from the audited run.
@@ -37,7 +37,7 @@ trace artifacts) instead.
 
 Run `julia --project=. scripts/calibrate.jl runs/seed27 runs/calibration.json`
 for closed-loop coverage against the synthetic truth. For the short scaling
-experiment use `julia --project=. -O0 scripts/benchmark.jl runs/timing.json`.
+experiment use `julia --startup-file=no --project=. -O0 scripts/benchmark.jl runs/timing.json`.
 The paper reads the archived `evidence/benchmark.json`. To illustrate a fresh
 measurement, replace that file with the new timing file before rendering; the
 report rejects a timing file measured for a different model digest and prints
