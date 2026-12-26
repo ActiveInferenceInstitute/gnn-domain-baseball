@@ -1,10 +1,13 @@
 const root=realpath(joinpath(@__DIR__,".."))
 const source_dir=joinpath(root,"src")
 const package_entry=joinpath(source_dir,"GNNBaseball.jl")
-let project=Base.active_project(), entry=Base.find_package("GNNBaseball")
+let project=Base.active_project()
     !isnothing(project) && realpath(dirname(project))==root &&
         realpath(project)==joinpath(root,"Project.toml") ||
         error("activate the GNNBaseball project at $root")
+    # Resolve project packages from the manifest we hash. Test is a stdlib extra.
+    push!(empty!(LOAD_PATH),root,"@stdlib")
+    entry=Base.find_package("GNNBaseball")
     !isnothing(entry) && realpath(entry)==package_entry ||
         error("GNNBaseball does not resolve to $package_entry")
     haskey(Base.loaded_modules,Base.identify_package("GNNBaseball")) &&

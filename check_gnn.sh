@@ -35,8 +35,14 @@ def repository(origin):
     ports = {"http": 80, "https": 443, "ssh": 22, "git": 9418}
     try:
         url = urlsplit(origin)
-        if (url.scheme in ports and url.hostname == "github.com"
-                and url.netloc.count("@") <= 1 and url.port in (None, ports[url.scheme])):
+        if (url.netloc.count("@") > 1 or url.username == "" or url.password == ""
+                or url.netloc.endswith(":")):
+            return None
+        canonical = (url.scheme in ports and url.hostname == "github.com"
+                     and url.port in (None, ports[url.scheme]))
+        ssh_over_443 = (url.scheme == "ssh"
+                        and url.netloc.rsplit("@", 1)[-1].lower() == "ssh.github.com:443")
+        if canonical or ssh_over_443:
             return url.path.removeprefix("/").rstrip("/").lower().removesuffix(".git")
     except ValueError:
         pass
