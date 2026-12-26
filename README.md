@@ -13,8 +13,8 @@ pitch type, speed, horizontal location and height.
 
 ## Run locally
 
-Use Julia 1.11.9 in the repository root. The first load can take several minutes.
-Each simulation needs a fresh destination.
+Use Julia 1.11.9 in the repository root. The project uses RxInfer 6.4.0.
+The first load can take several minutes. Each simulation needs a fresh destination.
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.instantiate()'
@@ -48,4 +48,6 @@ Open the standalone HTML file to inspect a node at any time step. See the
 
 The [earlier experiments](reference/README.md) include calibration, computational scaling
 and a longer manuscript using a different engine. Their measurements apply to that version.
-[Source revisions](methods.lock.json) identify the upstream GNN and fep_formal snapshots.
+The checked-in report and evidence describe the archived seed-27 run, not a new
+measurement under the current runtime. The [methods lock](methods.lock.json)
+records the active runtime and the upstream GNN and fep_formal snapshots.
