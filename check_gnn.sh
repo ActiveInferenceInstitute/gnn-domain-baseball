@@ -20,31 +20,32 @@ if [ -z "$origin" ]; then
   echo "GNN checkout has no origin remote; expected repository $expected_repo" >&2
   exit 1
 fi
-normalized=$(ORIGIN="$origin" python3 - <<'PY'
+if ! ORIGIN="$origin" EXPECTED="$expected_repo" python3 - <<'PY'
 import os
-url = os.environ["ORIGIN"].strip().rstrip("/")
-if url.endswith(".git"):
-    url = url[:-4]
-if url.startswith("git@"):
-    rest = url.split("@", 1)[1]
-    path = rest.replace(":", "/", 1) if ":" in rest else rest
-    path = path.split("/", 1)[1] if "/" in path else path
-elif "://" in url:
-    rest = url.split("://", 1)[1]
-    if "@" in rest:
-        rest = rest.split("@", 1)[1]
-    path = rest.split("/", 1)[1] if "/" in rest else rest
-else:
-    path = url
-print(path)
+import re
+import sys
+from urllib.parse import urlsplit
+
+def repository(origin):
+    if re.search(r"[\s\\\x00-\x1f\x7f?#]", origin):
+        return None
+    scp = re.fullmatch(r"git@github\.com:(.+)", origin, re.ASCII | re.IGNORECASE)
+    if scp:
+        return scp[1].rstrip("/").lower().removesuffix(".git")
+    ports = {"http": 80, "https": 443, "ssh": 22, "git": 9418}
+    try:
+        url = urlsplit(origin)
+        if (url.scheme in ports and url.hostname == "github.com"
+                and url.netloc.count("@") <= 1 and url.port in (None, ports[url.scheme])):
+            return url.path.removeprefix("/").rstrip("/").lower().removesuffix(".git")
+    except ValueError:
+        pass
+    return None
+
+sys.exit(repository(os.environ["ORIGIN"]) != os.environ["EXPECTED"].lower())
 PY
-)
-expected_norm=$(EXPECTED="$expected_repo" python3 -c \
-  'import os; print(os.environ["EXPECTED"].strip().rstrip("/").removesuffix(".git").lower())')
-actual_norm=$(NORMALIZED="$normalized" python3 -c \
-  'import os; print(os.environ["NORMALIZED"].strip().lower())')
-if [ "$actual_norm" != "$expected_norm" ]; then
-  echo "GNN checkout origin '$origin' does not match methods.lock.json repository '$expected_repo'" >&2
+then
+  echo "GNN checkout origin does not match methods.lock.json repository 'github.com/$expected_repo'" >&2
   exit 1
 fi
 actual_commit=$(git rev-parse HEAD)
@@ -52,7 +53,7 @@ if [ "$actual_commit" != "$expected_commit" ]; then
   echo "GNN checkout $actual_commit does not match methods.lock.json $expected_commit" >&2
   exit 1
 fi
-dirty=$(git status --porcelain)
+dirty=$(git status --porcelain=v1 --untracked-files=all)
 if [ -n "$dirty" ]; then
   echo "GNN checkout has uncommitted changes; expected a clean worktree" >&2
   printf '%s\n' "$dirty" >&2

@@ -39,8 +39,24 @@ end
 
 """Fail unless a finished testset tree proves the expected amount of work."""
 require_suite(ts)=require_assertions(assertion_total(ts))
-function settings(path)
-    cfg=TOML.parsefile(joinpath(ROOT,"settings","study.toml"))
+
+# Give the existing parsers the same immutable bytes that enter the manifest.
+struct SourceText
+    text::String
+end
+read_source(path)=SourceText(read(path,String))
+source_sha256(source::SourceText)=bytes2hex(sha256(source.text))
+Base.readlines(source::SourceText)=readlines(IOBuffer(source.text))
+TOML.parsefile(source::SourceText)=TOML.parse(source.text)
+JSON.parsefile(source::SourceText)=JSON.parse(source.text)
+
+struct ModelSources
+    files::Dict{String,SourceText}
+end
+Base.joinpath(models::ModelSources,name::AbstractString)=models.files[name]
+
+function settings(path,study)
+    cfg=TOML.parsefile(study)
     if !isempty(path)
         for (section,entries) in TOML.parsefile(path), (key,value) in entries
             haskey(cfg[section],key) || error("unknown parameter $section.$key")
@@ -108,12 +124,16 @@ end
 
 function simulate(out;config="",data=joinpath(ROOT,"data","empirical.json"),observations="",
                   dir=joinpath(ROOT,"models"),limit=nothing)
-    cfg=settings(config)
+    study=read_source(joinpath(ROOT,"settings","study.toml"))
+    cfg=settings(config,study)
     seed=cfg["study"]["seed"]
     rng=Xoshiro(seed)
-    graph,lag,inputs=compile_graph(dir)
+    model_files=filter(x->endswith(x,".gnn.md") || x=="composition.toml",readdir(dir))
+    models=ModelSources(Dict(name=>read_source(joinpath(dir,name)) for name in model_files))
+    graph,lag,inputs=compile_graph(models)
     inputs["automatic"]=Float64(cfg["game"]["automatic_runner"])
-    inputs["counts"]=readcounts(data)
+    sample=read_source(data)
+    inputs["counts"]=readcounts(sample)
     inputs["density"]=findfirst(==(cfg["game"]["density"]),MODES)
     isnothing(inputs["density"]) && error("unsupported density")
     for s in graph
@@ -129,10 +149,14 @@ function simulate(out;config="",data=joinpath(ROOT,"data","empirical.json"),obse
     n>0 || error("empty run")
     isdir(out) && !isempty(readdir(out)) && error("choose a fresh run directory")
     mkpath(out)
-    sources=sort([joinpath(dir,x) for x in readdir(dir) if endswith(x,".gnn.md") || x=="composition.toml"])
-    append!(sources,sort(filter(x->endswith(x,".jl"),readdir(@__DIR__,join=true))))
-    push!(sources,joinpath(ROOT,"Manifest.toml"),joinpath(ROOT,"Project.toml"),joinpath(ROOT,"settings","study.toml"),data)
-    hashes=Dict(basename(x)=>bytes2hex(sha256(read(x))) for x in sources)
+    hashes=Dict(name=>source_sha256(models.files[name]) for name in model_files)
+    sources=filter(x->endswith(x,".jl"),readdir(@__DIR__,join=true))
+    push!(sources,joinpath(ROOT,"Manifest.toml"),joinpath(ROOT,"Project.toml"))
+    for path in sources
+        hashes[basename(path)]=bytes2hex(sha256(read(path)))
+    end
+    hashes["study.toml"]=source_sha256(study)
+    hashes[basename(data)]=source_sha256(sample)
     digest=bytes2hex(sha256(join(sort(collect(values(hashes))))))
     meta=Dict{String,Any}("model_sha256"=>digest,"files"=>hashes,"configuration"=>cfg,
         "observations"=>obs===nothing ? nothing : bytes2hex(sha256(read(observations))),
