@@ -198,5 +198,6 @@ for y,h,body in [
     (.32,"Sources and replication","Gneiting & Raftery (2007), Strictly Proper Scoring Rules, Prediction, and Estimation, JASA 102, 359–378. Blei, Kucukelbir & McAuliffe (2017), Variational Inference, JASA 112, 859–877. Data come from the pybaseball Statcast fixture pinned in data/README.md.")]:
     f.text(.09,y,h,size=15,color=teal,weight="bold")
     f.text(.09,y-.025,textwrap.fill(body,83),va="top",linespacing=1.35)
-finish(f,"Julia 1.11.9   /   RxInfer 6.2.0   /   GNN Baseball\n   Reproduction commands and source hashes are recorded in docs/release.md and methods.lock.json.")
+finish(f, f"Julia {meta['julia']}   /   RxInfer {meta['rxinfer']}   /   GNN Baseball\n"
+          "See docs/release.md for reproduction and source provenance.")
 pdf.close()
