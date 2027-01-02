@@ -1,0 +1,12 @@
+{
+  "anchors": [
+    "Project.toml",
+    "CITATION.cff",
+    "README.md"
+  ],
+  "mode": "snapshot",
+  "rationale": "Calendar snapshot of the reviewed working repository state while preserving the Julia package version 0.1.0 in Project.toml. No release, registration, or DOI has been issued for this working version.",
+  "repository": "ActiveInferenceInstitute/gnn-domain-baseball",
+  "schema": 1,
+  "tag": "v2027.01.01"
+}
